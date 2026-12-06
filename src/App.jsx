@@ -8,23 +8,23 @@ const subjects = [
   { name: "Biology", symbol: "✿", description: "Life, cells & living systems" }
 ];
 
-const suggestions = [
-  {
-    eyebrow: "START WITH THE BASICS",
-    title: "Make a concept click",
-    prompt: "Explain Newton's laws of motion with simple everyday examples."
-  },
-  {
-    eyebrow: "FOLLOW YOUR CURIOSITY",
-    title: "Ask a why question",
-    prompt: "Why does the sky look blue? Explain the science behind it."
-  },
-  {
-    eyebrow: "THINK IT THROUGH",
-    title: "Try a challenge",
-    prompt: "Ask me a challenging conceptual question about chemical bonding, one step at a time."
-  }
-];
+const suggestionsBySubject = {
+  Physics: [
+    { eyebrow: "START WITH THE BASICS", title: "Make a concept click", prompt: "Explain Newton's laws of motion with simple everyday examples." },
+    { eyebrow: "FOLLOW YOUR CURIOSITY", title: "Ask a why question", prompt: "Why does the sky look blue? Explain the science behind it." },
+    { eyebrow: "THINK IT THROUGH", title: "Try a challenge", prompt: "Ask me a conceptual question about electric circuits, one step at a time." }
+  ],
+  Chemistry: [
+    { eyebrow: "START WITH THE BASICS", title: "Make a concept click", prompt: "Explain acids and bases with simple examples from everyday life." },
+    { eyebrow: "FOLLOW YOUR CURIOSITY", title: "Ask a why question", prompt: "Why does salt dissolve in water? Explain what happens at the particle level." },
+    { eyebrow: "THINK IT THROUGH", title: "Try a challenge", prompt: "Ask me a challenging conceptual question about chemical bonding, one step at a time." }
+  ],
+  Biology: [
+    { eyebrow: "START WITH THE BASICS", title: "Make a concept click", prompt: "Explain photosynthesis in simple steps, including what plants need and what they produce." },
+    { eyebrow: "FOLLOW YOUR CURIOSITY", title: "Ask a why question", prompt: "Why do we need sleep? Explain the biology in an accessible way." },
+    { eyebrow: "THINK IT THROUGH", title: "Try a challenge", prompt: "Ask me a conceptual question about cell organelles, one step at a time." }
+  ]
+};
 
 function App() {
   const [subject, setSubject] = useState("Physics");
@@ -143,7 +143,7 @@ function App() {
     }
   }
 
-  const selectedSubject = subjects.find((item) => item.name === subject);
+  const suggestions = suggestionsBySubject[subject];
 
   return (
     <div className="app-shell">
