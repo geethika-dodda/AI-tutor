@@ -1,0 +1,16 @@
+﻿.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.gguf
+models/
+datasets/
+data/
+vector_db/
+chroma_db/
+*.sqlite
+*.db
+.ipynb_checkpoints/
