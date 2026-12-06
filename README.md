@@ -11,6 +11,8 @@ Lemme Help is a science-focused AI tutor built to make learning feel more approa
   - **Guided:** uses hints, questions, and smaller steps to help a learner reason through an idea.
   - **Direct:** gives a clearer, more immediate explanation with steps and examples.
 - **Conversation context:** sends recent chat history so follow-up questions make sense.
+- **Interactive follow-ups:** ask for a simpler explanation, a real-world example, or a quick understanding check after an answer.
+- **Quick-start prompts:** starter questions change with the selected science subject.
 - **Local inference:** calls Ollama on the same computer instead of using a paid hosted model API.
 - **Responsive interface:** a dark, focused learning space designed for desktop and smaller screens.
 
