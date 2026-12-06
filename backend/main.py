@@ -46,7 +46,17 @@ async def chat(request: ChatRequest) -> ChatResponse:
         async with httpx.AsyncClient(timeout=httpx.Timeout(180.0, connect=5.0)) as client:
             result = await client.post(
                 OLLAMA_CHAT_URL,
-                json={"model": MODEL, "messages": messages, "stream": False},
+                json={
+                    "model": MODEL,
+                    "messages": messages,
+                    "think": False,
+                    "stream": False,
+                    "keep_alive": "15m",
+                    "options": {
+                        "num_predict": 192,
+                        "temperature": 0.4,
+                    },
+                },
             )
             result.raise_for_status()
             data = result.json()
