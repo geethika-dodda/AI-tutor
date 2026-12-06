@@ -1,63 +1,178 @@
-# Orbit — Science AI Tutor
+# Lemme Help — Your Science Study Space
 
-A science-focused AI tutor with a React interface, FastAPI backend, and a locally running Qwen model through Ollama.
+Lemme Help is a science-focused AI tutor built to make learning feel more approachable. Students can explore **Physics, Chemistry, and Biology** with a conversational interface powered by a locally run Qwen model.
 
-## Features
+> **Project status:** Working local prototype. The current version uses application-level teaching instructions with Qwen 3.5 4B through Ollama. The model has **not been fine-tuned** yet.
 
-- Physics, Chemistry, and Biology learning space
-- Guided and direct teaching styles
-- Chat interface with conversation history
-- Local inference through Ollama (no paid model API required)
+## What it does
 
-## Requirements
+- **Three science subjects:** switch between Physics, Chemistry, and Biology.
+- **Two learning styles:**
+  - **Guided:** uses hints, questions, and smaller steps to help a learner reason through an idea.
+  - **Direct:** gives a clearer, more immediate explanation with steps and examples.
+- **Conversation context:** sends recent chat history so follow-up questions make sense.
+- **Local inference:** calls Ollama on the same computer instead of using a paid hosted model API.
+- **Responsive interface:** a dark, focused learning space designed for desktop and smaller screens.
 
-- Python 3.10+
-- Node.js 18+
-- Ollama with the \`qwen3.5:4b\` model downloaded
+## Tech stack
 
-## Run locally
+| Layer | Technology | Role |
+|---|---|---|
+| Frontend | React + Vite | User interface and chat experience |
+| Backend | Python + FastAPI | Validates requests and connects the UI to the model |
+| Local model runtime | Ollama | Runs the language model locally |
+| Language model | Qwen 3.5 4B | Generates tutoring responses |
 
-### 1. Start Ollama
+## How it works
+
+```text
+Student
+  ↓
+React interface (Vite)
+  ↓  POST /chat
+FastAPI backend
+  ↓  Ollama /api/chat
+Qwen 3.5 4B
+  ↓
+Tutor response shown in the interface
+```
+
+The frontend sends a `message` and recent `history` to the backend. The backend forwards those messages to Ollama and returns the model's response.
+
+## Run the project locally
+
+### Requirements
+
+- Windows, macOS, or Linux
+- Python 3.10 or newer
+- Node.js 18 or newer (includes npm)
+- [Ollama](https://ollama.com/) installed
+- The `qwen3.5:4b` model pulled in Ollama
+
+### 1. Get the project
+
+```bash
+git clone https://github.com/geethika-dodda/AI-tutor.git
+cd AI-tutor
+```
+
+### 2. Download the model
 
 Make sure Ollama is running, then run:
 
-\`\`\`bash
-ollama run qwen3.5:4b
-\`\`\`
+```bash
+ollama pull qwen3.5:4b
+```
 
-### 2. Start the backend
+### 3. Start the backend
 
-Open a terminal:
+Open a terminal in the project folder:
 
-\`\`\`bash
+**Windows Command Prompt**
+```cmd
 cd backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
-\`\`\`
+```
 
-### 3. Start the frontend
+**macOS / Linux**
+```bash
+cd backend
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
 
-Open a second terminal in the repository root:
+Keep this terminal open. The API is available at [http://127.0.0.1:8000](http://127.0.0.1:8000), and the interactive API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
-\`\`\`bash
+### 4. Start the frontend
+
+Open a **second terminal** in the repository root (the folder containing `package.json`):
+
+```bash
 npm install
 npm run dev
-\`\`\`
+```
 
-Open the local URL printed by Vite, normally http://localhost:5173.
+Open the local address printed by Vite, usually [http://localhost:5173](http://localhost:5173).
 
-The frontend sends requests to http://127.0.0.1:8000/chat. The FastAPI backend is configured to allow the Vite development origin.
+Keep both the backend and frontend terminals open while using the app. Ollama must also be running.
 
-## Architecture
+### Optional: configure the backend URL
 
-Browser (React + Vite) → FastAPI (/chat) → Ollama API → qwen3.5:4b
+By default, the frontend connects to `http://127.0.0.1:8000`. To use another backend URL, create a `.env` file in the project root:
 
-The model runs locally on the machine hosting Ollama. The application is currently configured for local demonstration; a public deployment requires hosting the backend and model on a reachable server.
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Restart Vite after changing the environment file.
+
+## API
+
+### `POST /chat`
+
+Example request:
+
+```json
+{
+  "message": "Explain why the sky looks blue.",
+  "history": []
+}
+```
+
+Example response:
+
+```json
+{
+  "response": "The sky looks blue mainly because ..."
+}
+```
+
+The backend validates the request, sends it to Ollama using the configured `qwen3.5:4b` model, and returns the generated text.
 
 ## Project structure
 
-- \`src/\` — React frontend
-- \`backend/\` — FastAPI API that calls Ollama
-- \`DATASET_GUIDE.md\` — guidance for preparing science learning data
-- \`EVALUATION_GUIDE.md\` — evaluation notes
-- \`PROJECT_PLAN.md\` — project roadmap
+```text
+AI-tutor/
+├── backend/
+│   ├── main.py              # FastAPI endpoint and Ollama connection
+│   └── requirements.txt     # Python dependencies
+├── src/
+│   ├── App.jsx              # React application and chat behaviour
+│   ├── main.jsx             # React entry point
+│   └── styles.css           # Interface styling
+├── index.html
+├── package.json
+├── vite.config.js
+├── DATASET_GUIDE.md
+├── EVALUATION_GUIDE.md
+└── PROJECT_PLAN.md
+```
+
+## Current scope and limitations
+
+- This is a **local demonstration**, not a hosted public AI service.
+- The browser UI, FastAPI server, Ollama runtime, and model need to be available on the computer running the app.
+- A public website would also need a publicly reachable backend and model runtime. Publishing only the React frontend would not make a locally running Ollama model accessible to other people.
+- The current tutor behaviour is guided by prompts in the application. Fine-tuning, student accounts, saved progress, syllabus alignment, and persistent learning analytics are not implemented in this prototype.
+- Model responses can be incorrect. Important scientific claims should be checked against trusted learning material.
+
+## Evaluation and demo
+
+For a reviewer:
+1. Browse the source code and setup instructions in this repository.
+2. Use the project demo video to see the local app in action.
+3. In the demo, show the subject selection, Guided/Direct modes, and a real question answered by Qwen.
+
+**Demo video:** Add the shareable video URL here after uploading the recording.
+
+## Future improvements
+
+- Build a small, reviewed science question set and evaluate response quality.
+- Add structured hints and short post-lesson checks.
+- Track learning progress with an explicit, privacy-conscious storage design.
+- Explore fine-tuning only after building and evaluating a reliable dataset.
+
+---
+
+Built as a local-first science learning prototype.
