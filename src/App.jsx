@@ -68,6 +68,7 @@ function App() {
     requestIdRef.current = requestId;
     setError("");
     setInput("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
 
     const history = messages.slice(-20).map((item) => ({
       role: item.role,
@@ -144,6 +145,7 @@ function App() {
   }
 
   const suggestions = suggestionsBySubject[subject];
+  const selectedSubject = subjects.find((item) => item.name === subject) || subjects[0];
 
   return (
     <div className="app-shell">
@@ -204,7 +206,16 @@ function App() {
             <span>Lemme Help</span>
           </div>
           <div className="topbar-context">
-            <span className="topbar-subject">{subject}</span>
+            <label className="topbar-subject-control">
+              <span className="sr-only">Choose subject</span>
+              <select
+                value={subject}
+                onChange={(event) => chooseSubject(event.target.value)}
+                aria-label="Choose science subject"
+              >
+                {subjects.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </select>
+            </label>
             <span className="topbar-divider">/</span>
             <span>Science tutor</span>
           </div>
@@ -222,6 +233,12 @@ function App() {
               <p className="welcome-copy">
                 Science is full of fascinating questions. Bring yours here and work through the answers, one idea at a time.
               </p>
+              <div className="subject-description">
+                <span className="subject-description-icon">{selectedSubject.symbol}</span>
+                <span>{selectedSubject.description}</span>
+                <span className="subject-description-dot" />
+                <span>3 subjects to explore</span>
+              </div>
 
               <div className="welcome-controls">
                 <div className="subject-picker">
@@ -305,6 +322,14 @@ function App() {
                       )}
                     </div>
                     <div className="message-text">{item.content}</div>
+                    {item.role === "assistant" && index === messages.length - 1 && !loading && (
+                      <div className="followup-actions">
+                        <span className="followup-label">KEEP EXPLORING</span>
+                        <button type="button" onClick={() => sendMessage("Can you explain that in simpler words?")}>Explain more simply <span>↗</span></button>
+                        <button type="button" onClick={() => sendMessage("Show me a real-world example of this.")}>Give an example <span>↗</span></button>
+                        <button type="button" onClick={() => sendMessage("Give me one short question to check my understanding.")}>Quiz me <span>↗</span></button>
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}
@@ -334,7 +359,11 @@ function App() {
             <textarea
               ref={inputRef}
               value={input}
-              onChange={(event) => setInput(event.target.value)}
+              onChange={(event) => {
+                setInput(event.target.value);
+                event.target.style.height = "auto";
+                event.target.style.height = Math.min(event.target.scrollHeight, 116) + "px";
+              }}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
