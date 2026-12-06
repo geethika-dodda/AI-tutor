@@ -14,3 +14,6 @@ chroma_db/
 *.sqlite
 *.db
 .ipynb_checkpoints/
+node_modules/
+.next/
+*.tsbuildinfo
